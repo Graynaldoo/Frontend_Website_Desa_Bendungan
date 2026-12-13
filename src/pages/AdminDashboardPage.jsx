@@ -169,6 +169,43 @@ export function AdminDashboardPage() {
   const [beritaList, setBeritaList] = useState(BERITA_LIST);
   const [agendaList, setAgendaList] = useState(AGENDA_LIST);
   const [perangkatList, setPerangkatList] = useState(INITIAL_PERANGKAT);
+  const [pesanList, setPesanList] = useState([]);
+  const [pesanLoading, setPesanLoading] = useState(false);
+
+  const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+  useEffect(() => {
+    if (activeTab !== 'pesan') return;
+    const token =
+      localStorage.getItem('bendungan_admin_token') ||
+      sessionStorage.getItem('bendungan_admin_token');
+    if (!token) return;
+    setPesanLoading(true);
+    fetch(`${apiBase}/api/pesan`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) setPesanList(data);
+      })
+      .catch(() => {})
+      .finally(() => setPesanLoading(false));
+  }, [activeTab, apiBase]);
+
+  const handleDeletePesan = async (id) => {
+    const token =
+      localStorage.getItem('bendungan_admin_token') ||
+      sessionStorage.getItem('bendungan_admin_token');
+    try {
+      await fetch(`${apiBase}/api/pesan/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      // Abaikan jika offline
+    }
+    setPesanList((prev) => prev.filter((item) => item.id !== id));
+  };
 
   const [profilRingkasan, setProfilRingkasan] = useState(
     'Ringkasan struktur SOTK dan pembagian wilayah Dusun Krajan serta Dusun Patoman.'
@@ -428,6 +465,7 @@ export function AdminDashboardPage() {
     { id: 'berita', label: 'Kelola Berita Desa' },
     { id: 'agenda', label: 'Kelola Agenda Desa' },
     { id: 'perangkat', label: 'Profil & Perangkat Desa' },
+    { id: 'pesan', label: 'Pesan & Aspirasi Warga' },
   ];
 
   const tabHeadingMap = {
@@ -436,6 +474,7 @@ export function AdminDashboardPage() {
     berita: { title: 'Kelola Berita Desa', sub: 'Publikasi kabar, pengumuman, dan foto kegiatan warga' },
     agenda: { title: 'Kelola Agenda Desa', sub: 'Jadwal musyawarah, pelayanan, dan kegiatan desa' },
     perangkat: { title: 'Profil & Perangkat Desa', sub: 'Sistem Informasi & Potensi Desa Bendungan' },
+    pesan: { title: 'Pesan & Aspirasi Warga', sub: 'Daftar pesan masuk dari formulir halaman Kontak' },
   };
 
   const currentHeading = tabHeadingMap[activeTab];
@@ -845,12 +884,6 @@ export function AdminDashboardPage() {
                   onChange={(e) => setAgendaForm({ ...agendaForm, description: e.target.value })}
                 />
 
-                <ImageUploaderField
-                  label="Gambar Agenda"
-                  value={agendaForm.image}
-                  onChange={(img) => setAgendaForm({ ...agendaForm, image: img })}
-                />
-
                 <div style={{ display: 'flex', gap: 10 }}>
                   <button type="submit" className="btn btn-primary">
                     {editingAgendaId !== null ? 'Simpan Perubahan' : 'Tambah Agenda'}
@@ -870,19 +903,11 @@ export function AdminDashboardPage() {
                     className="card"
                     style={{ padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                      <SmartImage
-                        localSrc={item.localImage || item.image}
-                        fallbackSrc={item.image}
-                        alt={item.title}
-                        style={{ width: 64, height: 48, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }}
-                      />
-                      <div style={{ minWidth: 0 }}>
-                        <strong style={{ display: 'block', fontSize: 15 }}>{item.title}</strong>
-                        <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
-                          {item.date} · {item.location}
-                        </span>
-                      </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong style={{ display: 'block', fontSize: 15 }}>{item.title}</strong>
+                      <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
+                        {item.dateLabel || item.date} · {item.location}
+                      </span>
                     </div>
                     <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
                       <button type="button" className="btn btn-secondary" onClick={() => handleEditAgenda(item)}>
@@ -1060,6 +1085,57 @@ export function AdminDashboardPage() {
                   </label>
                 </div>
               </div>
+            </div>
+          )}
+
+          {activeTab === 'pesan' && (
+            <div className="card" style={{ padding: 20 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                <h2 style={{ margin: 0, fontSize: 18 }}>Pesan Masuk Warga ({pesanList.length})</h2>
+              </div>
+              {pesanLoading ? (
+                <p style={{ margin: 0, fontSize: 14, color: 'var(--color-text-muted)' }}>Memuat pesan warga...</p>
+              ) : pesanList.length === 0 ? (
+                <p style={{ margin: 0, fontSize: 14, color: 'var(--color-text-muted)' }}>
+                  Belum ada pesan masuk dari halaman Kontak.
+                </p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  {pesanList.map((msg) => (
+                    <div
+                      key={msg.id}
+                      style={{
+                        border: '1px solid var(--color-border)',
+                        borderRadius: 'var(--radius-md)',
+                        padding: 14,
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                        gap: 12,
+                        background: '#fff',
+                      }}
+                    >
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--color-primary)', marginBottom: 4 }}>
+                          {msg.subjek}
+                        </div>
+                        <div style={{ fontWeight: 700, fontSize: 15 }}>
+                          {msg.nama} <span style={{ fontWeight: 500, fontSize: 13, color: 'var(--color-text-muted)' }}>({msg.email})</span>
+                        </div>
+                        <p style={{ margin: '6px 0 0', fontSize: 13.5, color: 'var(--color-text)' }}>{msg.pesan}</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => handleDeletePesan(msg.id)}
+                        style={{ minHeight: 34, padding: '0 12px', flexShrink: 0 }}
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </main>

@@ -6,6 +6,7 @@ import { ScrollReveal } from '../components/ScrollReveal';
 import { FilterSelect } from '../components/FilterSelect';
 import { DESA_INFO } from '../data/desaData';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const GMAPS_BALAI_DESA = 'https://maps.app.goo.gl/SAq9nJAw4vsRQVoKA';
 const BALAI_DESA_COORDS = [-8.0702, 111.8449];
 
@@ -144,10 +145,34 @@ export function KontakPage() {
     pesan: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSending(true);
+    setSendError('');
+    try {
+      const res = await fetch(`${API_BASE}/api/pesan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nama: formData.nama,
+          email: formData.kontak,
+          subjek: formData.keperluan,
+          pesan: formData.pesan,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Gagal mengirim pesan.');
+      }
+      setSubmitted(true);
+    } catch (err) {
+      setSendError(err.message || 'Gagal terhubung ke server.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -314,8 +339,29 @@ export function KontakPage() {
                     />
                   </label>
 
-                  <button type="submit" className="btn btn-primary" style={{ marginTop: 4 }}>
-                    Kirim Pesan ke Balai Desa
+                  {sendError && (
+                    <div
+                      role="alert"
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: 'var(--radius-sm)',
+                        background: '#fee2e2',
+                        color: '#991b1b',
+                        fontSize: 13,
+                        fontWeight: 600,
+                      }}
+                    >
+                      {sendError}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="btn btn-primary"
+                    style={{ marginTop: 4, opacity: sending ? 0.7 : 1 }}
+                  >
+                    {sending ? 'Mengirim...' : 'Kirim Pesan ke Balai Desa'}
                   </button>
                 </form>
               )}
