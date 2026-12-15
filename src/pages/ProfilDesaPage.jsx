@@ -909,12 +909,21 @@ export function ProfilDesaPage() {
                   padding: 10,
                   overflow: 'hidden',
                   marginBottom: 16,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 10,
                 }}
               >
                 <SmartImage
                   localSrc="/assets/dashboard-analitik-bendungan.png"
                   fallbackSrc="/assets/dashboard-analitik-bendungan.png"
-                  alt="Dashboard Analitik Desa Bendungan"
+                  alt="Dashboard Analitik Desa Bendungan - Aset, Anggaran, dan UMKM"
+                  style={{ width: '100%', height: 'auto', borderRadius: 8, objectFit: 'contain' }}
+                />
+                <SmartImage
+                  localSrc="/assets/dashboard-analitik-bendungan-2.png"
+                  fallbackSrc="/assets/dashboard-analitik-bendungan-2.png"
+                  alt="Dashboard Analitik Desa Bendungan - Tren dan Heatmap Kependudukan"
                   style={{ width: '100%', height: 'auto', borderRadius: 8, objectFit: 'contain' }}
                 />
               </div>
