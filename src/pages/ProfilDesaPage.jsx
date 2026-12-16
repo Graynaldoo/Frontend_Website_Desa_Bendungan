@@ -946,6 +946,83 @@ export function ProfilDesaPage() {
                   Buka Dashboard (Versi Mobile)
                 </a>
               </div>
+
+              <div
+                style={{
+                  marginTop: 16,
+                  background: 'var(--color-surface-alt)',
+                  border: '1px solid var(--color-border)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '14px 16px',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    color: 'var(--color-primary)',
+                    marginBottom: 8,
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: 20,
+                      height: 20,
+                      borderRadius: '50%',
+                      background: 'var(--color-primary)',
+                      color: '#fff',
+                      fontSize: 12,
+                      fontWeight: 800,
+                      fontStyle: 'italic',
+                      flexShrink: 0,
+                    }}
+                  >
+                    i
+                  </span>
+                  <span>Ringkasan Insight Seluruh Aspek Data Desa Bendungan</span>
+                </div>
+
+                <ul
+                  style={{
+                    margin: 0,
+                    paddingLeft: 18,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 6,
+                    fontSize: 13,
+                    lineHeight: 1.65,
+                    color: 'var(--color-text)',
+                  }}
+                >
+                  <li>
+                    <strong>Aset Desa (Rp9.414.360.230 | 281 unit):</strong> Perolehan aset naik di
+                    2025 (Rp4,85 M dibanding Rp4,57 M pada 2024), namun di 2026 masih tercatat Rp0
+                    sehingga perlu pemutakhiran pencatatan aset berjalan.
+                  </li>
+                  <li>
+                    <strong>Anggaran Desa (Rp17.841.681.520):</strong> Alokasi anggaran relatif stabil
+                    di kisaran Rp5,67 M–Rp6,14 M per tahun (2024–2026), menjadi modal utama untuk
+                    pemeliharaan aset, layanan warga, dan pemberdayaan ekonomi.
+                  </li>
+                  <li>
+                    <strong>UMKM Desa (24 UMKM):</strong> Tercatat 24 pelaku UMKM sebagai penggerak
+                    ekonomi lokal yang kini dapat dipromosikan dan dipetakan melalui portal web desa.
+                  </li>
+                  <li>
+                    <strong>Kependudukan (2024–2026):</strong> Jumlah penduduk sempat turun dari 2.418
+                    (akhir 2024) menjadi 2.394 (akhir 2025), lalu melonjak ke 2.628 pada Mei 2026
+                    dan bertahan di 2.621 (Nov 2026), sehingga kapasitas layanan publik dan fasilitas
+                    desa perlu menyesuaikan.
+                  </li>
+                </ul>
+              </div>
             </div>
 
             <div
